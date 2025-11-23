@@ -144,13 +144,10 @@ class ProductResource extends Resource
                     ]),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\ViewAction::make(), // Hanya view, tidak edit
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+                // Remove bulk actions karena admin tidak bisa edit/delete
             ]);
     }
 
@@ -161,6 +158,30 @@ class ProductResource extends Resource
             'create' => Pages\CreateProduct::route('/create'),
             'edit' => Pages\EditProduct::route('/{record}/edit'),
         ];
+    }
+
+    /**
+     * Authorization Methods - Admin hanya bisa VIEW, tidak bisa CREATE/EDIT/DELETE
+     * Seller mengelola produk mereka di seller panel
+     */
+    public static function canCreate(): bool
+    {
+        return false; // Hanya seller bisa create produk, bukan admin
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return false; // Hanya seller bisa edit produk, bukan admin
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return false; // Hanya seller bisa delete produk, bukan admin
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return false; // Disable bulk delete
     }
 }
 

@@ -117,13 +117,10 @@ class OrderResource extends Resource
                     ]),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
                 Tables\Actions\ViewAction::make(),
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+                // Remove bulk actions
             ])
             ->defaultSort('created_at', 'desc');
     }
@@ -136,5 +133,31 @@ class OrderResource extends Resource
             'edit' => Pages\EditOrder::route('/{record}/edit'),
             'view' => Pages\ViewOrder::route('/{record}'),
         ];
+    }
+
+    /**
+     * Authorization Methods - Admin hanya bisa VIEW orders
+     * Admin TIDAK bisa CREATE, EDIT, atau DELETE orders
+     * Orders dibuat oleh buyer melalui checkout process
+     * Seller melihat orders di seller panel mereka
+     */
+    public static function canCreate(): bool
+    {
+        return false; // Orders dibuat oleh buyer, bukan admin
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return false; // Seller manage orders mereka, bukan admin
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return false; // Jangan delete orders (audit trail)
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return false; // Disable bulk delete
     }
 }

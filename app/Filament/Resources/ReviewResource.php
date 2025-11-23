@@ -91,13 +91,11 @@ class ReviewResource extends Resource
                     ->label('Status Persetujuan'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make() // Untuk approve reviews
+                    ->label('Persetujuan'),
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+                // Remove bulk actions
             ])
             ->defaultSort('created_at', 'desc');
     }
@@ -109,5 +107,24 @@ class ReviewResource extends Resource
             'create' => Pages\CreateReview::route('/create'),
             'edit' => Pages\EditReview::route('/{record}/edit'),
         ];
+    }
+
+    /**
+     * Authorization Methods - Admin hanya bisa VIEW & APPROVE reviews
+     * Admin tidak bisa CREATE atau DELETE reviews
+     */
+    public static function canCreate(): bool
+    {
+        return false; // Hanya users yang buat reviews, bukan admin
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return false; // Admin hanya approve, tidak delete
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return false; // Disable bulk delete
     }
 }

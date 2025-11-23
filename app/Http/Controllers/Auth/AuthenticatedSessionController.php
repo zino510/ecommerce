@@ -29,7 +29,16 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(RouteServiceProvider::HOME);
+        // Redirect berdasarkan role
+        $user = auth()->user();
+        if ($user->role === 'admin') {
+            return redirect()->intended('/admin');
+        } elseif ($user->role === 'seller') {
+            return redirect()->intended(route('seller.dashboard'));
+        } else {
+            // role = user/buyer
+            return redirect()->intended(route('dashboard'));
+        }
     }
 
     /**

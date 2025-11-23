@@ -72,4 +72,19 @@ class WishlistResource extends Resource
             'edit' => Pages\EditWishlist::route('/{record}/edit'),
         ];
     }
+
+    /**
+     * Hide Wishlist Resource dari Admin Panel
+     * Wishlist adalah data user, bukan admin resource
+     * User mengelola wishlist mereka sendiri di frontend
+     */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false; // Hide dari sidebar admin
+    }
+
+    public static function canAccess(): bool
+    {
+        return false; // Disable akses ke resource ini
+    }
 }

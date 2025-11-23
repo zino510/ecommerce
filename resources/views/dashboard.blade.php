@@ -376,7 +376,7 @@
         </div>
         <div class="stat-card red">
             <div class="stat-icon"><i class="fas fa-heart"></i></div>
-            <div class="stat-value">{{ Auth::user()->wishlists()->count() ?? 0 }}</div>
+            <div class="stat-value">{{ Auth::user()->wishlist?->items()->count() ?? 0 }}</div>
             <div class="stat-label">Wishlist</div>
         </div>
     </div>

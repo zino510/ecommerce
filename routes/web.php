@@ -8,6 +8,10 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Seller\DashboardController as SellerDashboardController;
+use App\Http\Controllers\Seller\ProductController as SellerProductController;
+use App\Http\Controllers\Seller\SalesController;
+use App\Http\Controllers\Buyer\DashboardController as BuyerDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -87,12 +91,35 @@ Route::middleware('auth')->group(function () {
 });
 
 // ==========================
+// SELLER ROUTES (Protected - Only for Sellers)
+// ==========================
+Route::prefix('seller')->middleware(['auth', 'seller'])->name('seller.')->group(function () {
+    // Seller Dashboard
+    Route::get('/dashboard', [SellerDashboardController::class, 'index'])->name('dashboard');
+
+    // Seller Products Management
+    Route::resource('/products', SellerProductController::class, [
+        'names' => [
+            'index' => 'products.index',
+            'create' => 'products.create',
+            'store' => 'products.store',
+            'edit' => 'products.edit',
+            'update' => 'products.update',
+            'destroy' => 'products.destroy',
+        ]
+    ]);
+
+    // Seller Sales Management
+    Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
+    Route::get('/sales/{orderId}', [SalesController::class, 'show'])->name('sales.show');
+    Route::patch('/sales/{orderId}/status', [SalesController::class, 'updateStatus'])->name('sales.updateStatus');
+});
+
+// ==========================
 // DASHBOARD & PROFILE (Protected)
 // ==========================
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [BuyerDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
